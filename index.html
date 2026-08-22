@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A parent's watch console for Roblox. Public data only, stored on your device.">
+<meta name="theme-color" content="#0E6C80">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lighthouse">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E6C80'/%3E%3Ccircle cx='16' cy='11' r='4' fill='%23E8A33D'/%3E%3Cpath d='M12 15h8l2 11H10z' fill='%23fff'/%3E%3C/svg%3E">
+<title>Lighthouse for Roblox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+:root{
+  --ground:#EBEFF2; --surface:#FFFFFF; --surface-2:#F4F7F9; --sunk:#E2E9ED;
+  --ink:#0F1A20; --ink-2:#33474F; --muted:#61787F; --faint:#8CA0A7;
+  --line:#D2DDE2; --line-soft:#E3EBEF;
+  --accent:#0E6C80; --accent-soft:#D9EDF1; --accent-ink:#0B5666;
+  --ok:#28795A; --ok-soft:#DCEFE6;
+  --watch:#A9691A; --watch-soft:#F7E9D3;
+  --alert:#A83A2E; --alert-soft:#F8E1DD;
+  --beam:#E8A33D;
+  --shadow:0 1px 2px rgba(15,26,32,.05), 0 8px 24px -16px rgba(15,26,32,.30);
+  --r:10px; --r-sm:7px;
+  --f-disp:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0A1216; --surface:#111E24; --surface-2:#16262D; --sunk:#0D181D;
+    --ink:#E6EFF2; --ink-2:#BDD0D7; --muted:#8AA2AB; --faint:#63797F;
+    --line:#22343C; --line-soft:#1B2A31;
+    --accent:#4FB4CB; --accent-soft:#0F3038; --accent-ink:#8FD6E6;
+    --ok:#5BC095; --ok-soft:#0F2C22;
+    --watch:#E0A44F; --watch-soft:#33240F;
+    --alert:#E8796A; --alert-soft:#361713;
+    --beam:#E8A33D;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -18px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0A1216; --surface:#111E24; --surface-2:#16262D; --sunk:#0D181D;
+  --ink:#E6EFF2; --ink-2:#BDD0D7; --muted:#8AA2AB; --faint:#63797F;
+  --line:#22343C; --line-soft:#1B2A31;
+  --accent:#4FB4CB; --accent-soft:#0F3038; --accent-ink:#8FD6E6;
+  --ok:#5BC095; --ok-soft:#0F2C22;
+  --watch:#E0A44F; --watch-soft:#33240F;
+  --alert:#E8796A; --alert-soft:#361713;
+  --beam:#E8A33D;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -18px rgba(0,0,0,.8);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--f-disp);margin:0;text-wrap:balance;letter-spacing:-.015em}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);font-weight:500}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:216px 1fr;min-height:100vh}
+.rail{background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{padding:18px 18px 14px;border-bottom:1px solid var(--line-soft);position:relative;overflow:hidden}
+.brand::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(104deg,transparent 30%,color-mix(in srgb,var(--beam) 16%,transparent) 48%,transparent 62%)}
+.brand h1{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+.beacon{width:9px;height:9px;border-radius:50%;background:var(--beam);flex:none;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--beam) 25%,transparent)}
+.brand p{margin:3px 0 0;font-size:11.5px;color:var(--muted)}
+.nav{padding:10px 10px;display:flex;flex-direction:column;gap:2px;flex:1;overflow-y:auto}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;
+  background:none;border:0;border-radius:var(--r-sm);color:var(--ink-2);cursor:pointer;font-size:14px;font-weight:500}
+.nav button:hover{background:var(--surface-2)}
+.nav button[aria-current="true"]{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.nav .ic{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav .cnt{margin-left:auto;font-family:var(--f-mono);font-size:11px;background:var(--alert);color:#fff;
+  border-radius:20px;padding:1px 6px;font-weight:600}
+.railfoot{padding:12px;border-top:1px solid var(--line-soft);display:flex;flex-direction:column;gap:8px}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--ground) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:11px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.kids{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.kid{display:flex;align-items:center;gap:8px;padding:4px 11px 4px 4px;border-radius:30px;border:1px solid var(--line);
+  background:var(--surface);cursor:pointer;font-size:13.5px;font-weight:500}
+.kid[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.kid img,.kid .ph{width:24px;height:24px;border-radius:50%;background:var(--sunk);object-fit:cover;flex:none}
+.kid .dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+.kid .dot.on{background:var(--ok)} .kid .dot.ing{background:var(--beam);box-shadow:0 0 0 3px color-mix(in srgb,var(--beam) 28%,transparent)}
+.spacer{flex:1}
+.wrap{padding:22px 24px 80px;max-width:1180px;width:100%}
+
+/* ---------- controls ---------- */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:var(--r-sm);
+  border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:13.5px;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:4px 9px;font-size:12.5px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input[type=text],input[type=number],select,textarea{padding:7px 10px;border:1px solid var(--line);border-radius:var(--r-sm);
+  background:var(--surface);width:100%}
+textarea{resize:vertical;font-family:var(--f-body)}
+label.fld{display:block;margin-bottom:12px}
+label.fld > span{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:4px}
+label.fld small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;margin-top:3px}
+
+/* ---------- cards ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card > header{padding:13px 16px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card > header h3{font-size:14.5px;font-weight:700}
+.card .bd{padding:16px}
+.grid{display:grid;gap:14px}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(168px,1fr))}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;position:relative;overflow:hidden}
+.tile .v{font-family:var(--f-disp);font-size:27px;font-weight:700;line-height:1.05;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;margin:5px 0 2px}
+.tile .sub{font-size:11.5px;color:var(--muted)}
+.tile.sev::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sev,var(--accent))}
+.sev-ok{--sev:var(--ok)} .sev-watch{--sev:var(--watch)} .sev-alert{--sev:var(--alert)}
+
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:20px;font-size:11.5px;font-weight:600;
+  border:1px solid transparent;white-space:nowrap}
+.p-ok{background:var(--ok-soft);color:var(--ok)} .p-watch{background:var(--watch-soft);color:var(--watch)}
+.p-alert{background:var(--alert-soft);color:var(--alert)} .p-mut{background:var(--sunk);color:var(--muted)}
+.p-acc{background:var(--accent-soft);color:var(--accent-ink)}
+
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:11px;padding:10px 16px;border-top:1px solid var(--line-soft)}
+.row:first-child{border-top:0}
+.row .av{width:36px;height:36px;border-radius:9px;background:var(--sunk);object-fit:cover;flex:none}
+.ini{display:flex;align-items:center;justify-content:center;font-family:var(--f-disp);font-weight:700;
+  color:var(--muted);background:var(--sunk);flex:none}
+.row .ini{width:36px;height:36px;border-radius:9px;font-size:14px}
+.kid .ini{width:24px;height:24px;border-radius:50%;font-size:11px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line-soft)}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.row .nm{min-width:0;flex:1}
+.row .nm b{display:block;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .nm span{display:block;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.sev{border-left:3px solid var(--sev);padding-left:13px}
+.flags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.flag{font-size:10.5px;padding:1px 6px;border-radius:4px;background:var(--sunk);color:var(--ink-2);font-family:var(--f-mono)}
+.flag.hi{background:var(--alert-soft);color:var(--alert)}
+
+.empty{padding:34px 20px;text-align:center;color:var(--muted);font-size:13.5px}
+.empty h4{font-size:15px;color:var(--ink);margin-bottom:6px}
+.note{font-size:12.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-soft);
+  border-left:3px solid var(--accent);border-radius:var(--r-sm);padding:10px 12px}
+.note b{color:var(--ink-2)}
+.bar{height:5px;background:var(--sunk);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .3s}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);
+  font-weight:600;padding:6px 10px;border-bottom:1px solid var(--line)}
+td{padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.scroll{overflow-x:auto}
+@media (max-width:860px){.scroll svg.chart{min-width:620px}}
+.sec-h{display:flex;align-items:flex-end;gap:12px;margin:0 0 4px;flex-wrap:wrap}
+.sec-h h2{font-size:20px;font-weight:700}
+.sec-p{color:var(--muted);font-size:13.5px;margin:0 0 16px;max-width:65ch}
+.stack{display:flex;flex-direction:column;gap:16px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-top:1px solid var(--line-soft)}
+.chk input{margin-top:3px;flex:none;width:16px;height:16px;accent-color:var(--accent)}
+.chk .t b{font-size:13.5px;display:block}
+.chk .t p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.chk.done .t b{color:var(--muted);text-decoration:line-through}
+svg.chart{display:block;width:100%;height:auto;overflow:visible}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--ground);
+  padding:9px 16px;border-radius:24px;font-size:13px;font-weight:500;z-index:99;box-shadow:var(--shadow);max-width:90vw}
+.foot{padding:18px 24px 30px;font-size:11.5px;color:var(--faint);border-top:1px solid var(--line-soft);
+  margin-top:auto;text-align:center;line-height:1.9}
+.foot a{color:var(--muted)}
+.mob{display:none}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .rail{position:fixed;bottom:0;top:auto;height:auto;width:100%;z-index:30;border-right:0;border-top:1px solid var(--line);flex-direction:row}
+  .brand,.railfoot{display:none}
+  .nav{flex-direction:row;padding:6px 4px;gap:0;justify-content:space-around}
+  .nav button{flex-direction:column;gap:3px;font-size:10px;padding:5px 2px;text-align:center;letter-spacing:-.01em}
+  .nav .cnt{position:absolute;margin:0;transform:translate(14px,-4px);font-size:9.5px}
+  .nav button{position:relative}
+  .mob{display:block}
+  .wrap{padding:16px 14px 20px}
+  .foot{padding:14px 14px 92px}
+  .topbar{padding:9px 14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <h1><span class="beacon"></span>Lighthouse</h1>
+      <p>Parent's watch for Roblox</p>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="railfoot">
+      <div class="eyebrow" id="modeLabel">Demo data</div>
+      <button class="btn sm" data-go="setup">Connect live data</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="kids" id="kids"></div>
+      <button class="btn sm" id="addKid">+ Child</button>
+      <div class="spacer"></div>
+      <span class="eyebrow mono" id="lastPoll"></span>
+      <button class="btn sm" id="refresh">Refresh</button>
+    </div>
+    <div class="wrap" id="view"></div>
+    <footer class="foot" id="foot"></footer>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+"use strict";
+/* ============================================================
+   Lighthouse for Roblox — parent's watch console
+   All data comes from Roblox's PUBLIC, unauthenticated web API.
+   No Roblox login is used or stored. Nothing leaves this device
+   except the API calls themselves.
+   ============================================================ */
+
+/* ------------------------------------------------------------------
+   PUBLIC RELAY
+   Set this to your deployed relay address and every visitor works with
+   no setup at all. Leave it empty and each visitor supplies their own
+   in Setup. See relay/worker.js.
+   ------------------------------------------------------------------ */
+const DEFAULT_RELAY = "";
+
+/* Shown in the footer. Point it at your fork. */
+const REPO_URL = "https://github.com/YOUR-USERNAME/lighthouse-roblox";
+
+/* ---------- storage ---------- */
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem("lh." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("lh." + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+const DEFAULTS = {
+  proxy: "",
+  quietStart: 21,      // 9pm
+  quietEnd: 7,         // 7am
+  dailyBudget: 120,    // minutes
+  pollSec: 60
+};
+
+const state = {
+  cfg: Object.assign({}, DEFAULTS, LS.get("cfg", {})),
+  kids: LS.get("kids", []),           // [{id,name,displayName,avatar,created,added}]
+  active: LS.get("active", null),
+  samples: LS.get("samples", {}),     // {kidId: [[minuteEpoch, presenceType], ...]}
+  friends: LS.get("friends", {}),     // {kidId: {friendId: {firstSeen, lastSeen, verdict}}}
+  profiles: LS.get("profiles", {}),   // {userId: {name,displayName,created,description,friendCount,cachedAt}}
+  games: LS.get("games", {}),         // {universeId: {...meta, maturity, descriptors, cachedAt}}
+  seenGames: LS.get("seenGames", {}), // {kidId: {universeId: {first,last,mins}}}
+  checks: LS.get("checks", {}),       // setup checklist
+  alts: LS.get("alts", {}),           // {kidId: {dismissed:[ids], scannedAt}}
+  view: "watch",
+  gameQuery: "", gameResult: null, gameError: null,
+  live: false,
+  busy: false
+};
+function save(...keys) { keys.forEach(k => LS.set(k, state[k])); }
+
+/* ---------- utils ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nowMin = () => Math.floor(Date.now() / 60000);
+const dayKey = ms => { const d = new Date(ms); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const fmtMins = m => m < 60 ? m + "m" : Math.floor(m / 60) + "h" + (m % 60 ? " " + (m % 60) + "m" : "");
+const daysSince = iso => Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+function ago(ms) {
+  const s = Math.floor((Date.now() - ms) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s / 60) + "m ago";
+  if (s < 86400) return Math.floor(s / 3600) + "h ago";
+  return Math.floor(s / 86400) + "d ago";
+}
+let toastT;
+function toast(msg) {
+  const el = $("#toast");
+  el.innerHTML = '<div class="toast">' + esc(msg) + "</div>";
+  clearTimeout(toastT);
+  toastT = setTimeout(() => (el.innerHTML = ""), 3200);
+}
+
+/* ---------- API layer ---------- */
+const HOSTS = ["users.roblox.com", "friends.roblox.com", "presence.roblox.com", "games.roblox.com",
+  "thumbnails.roblox.com", "groups.roblox.com", "apis.roblox.com"];
+
+function apiUrl(host, path) {
+  const p = state.cfg.proxy.trim().replace(/\/+$/, "");
+  return p ? p + "/" + host + path : "https://" + host + path;
+}
+
+let backoffUntil = 0;
+async function call(host, path, body) {
+  if (Date.now() < backoffUntil) throw new Error("rate-limited");
+  const opts = { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json" } };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(apiUrl(host, path), opts);
+  if (r.status === 429) { backoffUntil = Date.now() + 30000; throw new Error("Roblox rate limit — pausing 30s"); }
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+const api = {
+  byUsername: n => call("users.roblox.com", "/v1/usernames/users", { usernames: [n], excludeBannedUsers: false }),
+  user: id => call("users.roblox.com", "/v1/users/" + id),
+  usersBatch: ids => call("users.roblox.com", "/v1/users", { userIds: ids, excludeBannedUsers: false }),
+  search: kw => call("users.roblox.com", "/v1/users/search?keyword=" + encodeURIComponent(kw) + "&limit=25"),
+  friends: id => call("friends.roblox.com", "/v1/users/" + id + "/friends"),
+  friendCount: id => call("friends.roblox.com", "/v1/users/" + id + "/friends/count"),
+  presence: ids => call("presence.roblox.com", "/v1/presence/users", { userIds: ids }),
+  headshots: ids => call("thumbnails.roblox.com", "/v1/users/avatar-headshot?userIds=" + ids.join(",") + "&size=150x150&format=Png&isCircular=false"),
+  gameIcons: ids => call("thumbnails.roblox.com", "/v1/games/icons?universeIds=" + ids.join(",") + "&size=256x256&format=Png&isCircular=false"),
+  gameMeta: ids => call("games.roblox.com", "/v1/games?universeIds=" + ids.join(",")),
+  placeToUniverse: pid => call("apis.roblox.com", "/universes/v1/places/" + pid + "/universe"),
+  maturity: uid => call("apis.roblox.com", "/experience-guidelines-api/experience-guidelines/get-age-recommendation", { universeId: uid })
+};
+
+/* ---------- profile cache ---------- */
+async function getProfile(id, maxAgeDays) {
+  const c = state.profiles[id];
+  const stale = !c || !c.cachedAt || !c.created || (Date.now() - c.cachedAt) > (maxAgeDays || 7) * 86400000;
+  if (!stale) return c;
+  try {
+    const u = await api.user(id);
+    let fc = c ? c.friendCount : null;
+    try { fc = (await api.friendCount(id)).count; } catch (e) {}
+    state.profiles[id] = { name: u.name, displayName: u.displayName, created: u.created, description: u.description || "",
+      isBanned: !!u.isBanned, verified: !!u.hasVerifiedBadge, friendCount: fc, cachedAt: Date.now() };
+    return state.profiles[id];
+  } catch (e) { return c || null; }
+}
+
+/* ---------- game cache ---------- */
+async function getGame(universeId) {
+  const c = state.games[universeId];
+  if (c && Date.now() - c.cachedAt < 3 * 86400000) return c;
+  const meta = (await api.gameMeta([universeId])).data[0];
+  let mat = { level: "unknown", label: "Not rated", descriptors: [] };
+  try {
+    const m = await api.maturity(universeId);
+    const s = m.ageRecommendationDetails.summary.ageRecommendation;
+    mat = {
+      level: s.contentMaturity, label: s.displayName, minAge: s.minimumAge,
+      descriptors: (m.ageRecommendationDetails.descriptorUsages || []).filter(d => d.contains)
+        .map(d => d.descriptor.displayName)
+    };
+  } catch (e) {}
+  let icon = "";
+  try { icon = (await api.gameIcons([universeId])).data[0].imageUrl; } catch (e) {}
+  const g = { id: universeId, name: meta.name, creator: meta.creator.name, creatorType: meta.creator.type,
+    verified: meta.creator.hasVerifiedBadge, playing: meta.playing, visits: meta.visits,
+    created: meta.created, updated: meta.updated, maxPlayers: meta.maxPlayers,
+    description: (meta.description || "").slice(0, 600), restricted: meta.isContentRestricted,
+    rootPlaceId: meta.rootPlaceId, maturity: mat, icon, cachedAt: Date.now() };
+  state.games[universeId] = g; save("games");
+  return g;
+}
+
+/* ---------- risk scoring ---------- */
+const CONTACT_RX = /\b(discord|disc\.gg|snap(chat)?|insta(gram)?|tiktok|telegram|kik|whats?app|add me|dm me|my server|voice ?chat|vc\b)\b/i;
+const AGE_RX = /\b(\d{1,2}\s*(yrs?|years? old|y\/o|yo)\b|\bm\/f\b|\bage\s*[:=]\s*\d{1,2})/i;
+
+function scoreFriend(p, meta) {
+  if (!p) return { score: 0, flags: ["Could not load"], sev: "" };
+  const flags = []; let s = 0;
+  const age = daysSince(p.created);
+  if (age < 7) { s += 5; flags.push("Account " + age + "d old"); }
+  else if (age < 30) { s += 3; flags.push("Account " + age + "d old"); }
+  else if (age < 120) { s += 1; flags.push(age + "d old"); }
+  const d = p.description || "";
+  if (CONTACT_RX.test(d)) { s += 5; flags.push("Off-platform contact in bio"); }
+  if (AGE_RX.test(d)) { s += 3; flags.push("Age/gender in bio"); }
+  const nameDiffers = p.displayName && p.name && p.displayName.toLowerCase() !== p.name.toLowerCase();
+  if (nameDiffers) s += 1;
+  if (p.friendCount != null && p.friendCount >= 195) { s += 2; flags.push("Very large friend list (" + p.friendCount + ")"); }
+  if (p.friendCount === 0) { s += 1; flags.push("No other friends"); }
+  if (p.isBanned) { s += 4; flags.push("Account banned"); }
+  if (p.verified) { s -= 2; }
+  if (meta && !meta.baseline && meta.firstSeen && Date.now() - meta.firstSeen < 7 * 86400000) { s += 1; flags.push("New this week"); }
+  // a differing display name only means something next to another signal
+  if (nameDiffers && flags.length) flags.push("Display name differs");
+  const sev = s >= 7 ? "alert" : s >= 3 ? "watch" : "ok";
+  return { score: s, flags, sev, ageDays: age };
+}
+</script>
+<script>
+"use strict";
+/* ---------- presence polling ---------- */
+function recordSample(kidId, type, universeId) {
+  const arr = state.samples[kidId] || (state.samples[kidId] = []);
+  const m = nowMin();
+  if (arr.length && arr[arr.length - 1][0] === m) arr[arr.length - 1] = [m, type];
+  else arr.push([m, type]);
+  const cutoff = m - 30 * 24 * 60;
+  while (arr.length && arr[0][0] < cutoff) arr.shift();
+  if (type === 2 && universeId) {
+    const sg = state.seenGames[kidId] || (state.seenGames[kidId] = {});
+    const e = sg[universeId] || (sg[universeId] = { first: Date.now(), last: 0, mins: 0 });
+    e.last = Date.now(); e.mins += 1;
+    save("seenGames");
+  }
+  save("samples");
+}
+
+let pollTimer = null, lastPollAt = 0;
+async function pollPresence(manual) {
+  if (!state.live || !state.kids.length) return;
+  try {
+    const res = await api.presence(state.kids.map(k => k.id).slice(0, 100));
+    (res.userPresences || []).forEach(p => {
+      recordSample(p.userId, p.userPresenceType, p.universeId);
+      const k = state.kids.find(x => x.id === p.userId);
+      if (k) { k.presence = p.userPresenceType; k.lastLocation = p.lastLocation; k.universeId = p.universeId; k.rootPlaceId = p.rootPlaceId; }
+    });
+    lastPollAt = Date.now();
+    save("kids");
+    renderKids(); if (state.view === "watch") render();
+  } catch (e) { if (manual) toast(e.message); }
+}
+function startPolling() {
+  clearInterval(pollTimer);
+  if (!state.live) return;
+  pollPresence();
+  pollTimer = setInterval(pollPresence, Math.max(30, state.cfg.pollSec) * 1000);
+}
+
+/* ---------- time math ---------- */
+function inQuiet(hour) {
+  const { quietStart: a, quietEnd: b } = state.cfg;
+  return a < b ? (hour >= a && hour < b) : (hour >= a || hour < b);
+}
+/* returns [{key, label, ms, total, quiet, hours:Int32Array(24)}] oldest→newest */
+function dailyStats(kidId, days) {
+  const arr = state.samples[kidId] || [];
+  const byDay = {};
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
+    byDay[dayKey(d.getTime())] = { key: dayKey(d.getTime()), ms: d.getTime(), total: 0, quiet: 0, hours: new Array(24).fill(0) };
+  }
+  arr.forEach(([m, t]) => {
+    if (t !== 2) return;
+    const ms = m * 60000, k = dayKey(ms), rec = byDay[k];
+    if (!rec) return;
+    const h = new Date(ms).getHours();
+    rec.total++; rec.hours[h]++;
+    if (inQuiet(h)) rec.quiet++;
+  });
+  return Object.values(byDay);
+}
+function currentSession(kidId) {
+  const arr = state.samples[kidId] || [];
+  let mins = 0;
+  for (let i = arr.length - 1; i >= 0; i--) {
+    if (arr[i][1] !== 2) break;
+    if (i < arr.length - 1 && arr[i + 1][0] - arr[i][0] > 3) break;
+    mins++;
+  }
+  return mins;
+}
+
+/* ---------- charts ---------- */
+function barChart(stats, budget) {
+  const W = 720, H = 168, PL = 34, PR = 8, PT = 12, PB = 26;
+  const max = Math.max(budget * 1.15, ...stats.map(s => s.total), 30);
+  const iw = W - PL - PR, ih = H - PT - PB;
+  const bw = Math.max(6, iw / stats.length - 6);
+  const y = v => PT + ih - (v / max) * ih;
+  let bars = "", labels = "";
+  stats.forEach((s, i) => {
+    const x = PL + i * (iw / stats.length) + (iw / stats.length - bw) / 2;
+    const over = s.total > budget, late = s.quiet > 5;
+    const col = late ? "var(--alert)" : over ? "var(--watch)" : "var(--accent)";
+    const h = Math.max(s.total ? 2 : 0, PT + ih - y(s.total));
+    bars += `<g><title>${esc(new Date(s.ms).toDateString())}: ${fmtMins(s.total)} observed${s.quiet ? ", " + fmtMins(s.quiet) + " in quiet hours" : ""}</title>`
+      + `<rect x="${x}" y="${PT + ih - h}" width="${bw}" height="${h}" rx="3" fill="${col}"/>`
+      + `<rect x="${x}" y="${PT}" width="${bw}" height="${ih}" fill="transparent"/></g>`;
+    if (i % 2 === 0 || stats.length <= 8)
+      labels += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="9.5" fill="var(--faint)" font-family="var(--f-mono)">${new Date(s.ms).getDate()}</text>`;
+  });
+  let grid = "";
+  [0, 0.5, 1].forEach(f => {
+    const v = max * f;
+    grid += `<line x1="${PL}" x2="${W - PR}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line-soft)" stroke-width="1"/>`
+      + `<text x="${PL - 6}" y="${y(v) + 3}" text-anchor="end" font-size="9.5" fill="var(--faint)" font-family="var(--f-mono)">${Math.round(v)}</text>`;
+  });
+  const by = y(budget);
+  const bline = `<line x1="${PL}" x2="${W - PR}" y1="${by}" y2="${by}" stroke="var(--watch)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  const legend = `<div class="legend">
+    <span><i style="background:var(--accent)"></i>Within budget</span>
+    <span><i style="background:var(--watch)"></i>Over budget</span>
+    <span><i style="background:var(--alert)"></i>Played in quiet hours</span>
+    <span><i style="background:transparent;border-top:2px dashed var(--watch);height:0;border-radius:0"></i>Daily budget, ${budget}m</span></div>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Observed minutes in game per day">${grid}${bars}${bline}${labels}</svg>${legend}`;
+}
+
+function hourGrid(stats) {
+  const cols = 24, cw = 26, ch = 15, gap = 2, PL = 46, PT = 18;
+  const W = PL + cols * (cw + gap), H = PT + stats.length * (ch + gap) + 16;
+  const max = Math.max(1, ...stats.flatMap(s => s.hours));
+  let cells = "", rows = "", head = "";
+  for (let h = 0; h < 24; h += 3)
+    head += `<text x="${PL + h * (cw + gap) + cw / 2}" y="${PT - 6}" text-anchor="middle" font-size="9.5" fill="var(--faint)" font-family="var(--f-mono)">${String(h).padStart(2, "0")}</text>`;
+  for (let h = 0; h < 24; h++) if (inQuiet(h)) {
+    cells += `<rect x="${PL + h * (cw + gap) - 1}" y="${PT - 4}" width="${cw + 2}" height="${stats.length * (ch + gap) + 4}" fill="var(--alert)" opacity=".07"/>`;
+    if (!inQuiet((h + 23) % 24)) cells += `<line x1="${PL + h * (cw + gap) - 1.5}" x2="${PL + h * (cw + gap) - 1.5}" y1="${PT - 4}" y2="${PT + stats.length * (ch + gap)}" stroke="var(--alert)" stroke-width="1" opacity=".35"/>`;
+    if (!inQuiet((h + 1) % 24)) cells += `<line x1="${PL + (h + 1) * (cw + gap) - 1.5}" x2="${PL + (h + 1) * (cw + gap) - 1.5}" y1="${PT - 4}" y2="${PT + stats.length * (ch + gap)}" stroke="var(--alert)" stroke-width="1" opacity=".35"/>`;
+  }
+  stats.forEach((s, r) => {
+    const y = PT + r * (ch + gap);
+    rows += `<text x="${PL - 8}" y="${y + ch - 3}" text-anchor="end" font-size="9.5" fill="var(--faint)" font-family="var(--f-mono)">${new Date(s.ms).toLocaleDateString(undefined, { weekday: "short" }).slice(0, 2)} ${new Date(s.ms).getDate()}</text>`;
+    for (let h = 0; h < 24; h++) {
+      const v = s.hours[h], t = v / max;
+      const fill = v === 0 ? "var(--line-soft)" : (inQuiet(h) ? "var(--alert)" : "var(--accent)");
+      const op = v === 0 ? 1 : (0.28 + 0.72 * Math.min(1, t));
+      cells += `<g><title>${esc(new Date(s.ms).toDateString())} ${String(h).padStart(2, "0")}:00 — ${v} min${inQuiet(h) ? " (quiet hours)" : ""}</title>`
+        + `<rect x="${PL + h * (cw + gap)}" y="${y}" width="${cw}" height="${ch}" rx="2.5" fill="${fill}" opacity="${op}"/></g>`;
+    }
+  });
+  const legend = `<div class="legend">
+    <span><i style="background:var(--accent)"></i>Time in game</span>
+    <span><i style="background:var(--alert)"></i>In quiet hours</span>
+    <span><i style="background:var(--alert);opacity:.12"></i>Quiet-hours band</span></div>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Play activity by hour of day">${cells}${head}${rows}</svg>${legend}`;
+}
+</script>
+<script>
+"use strict";
+const PRES = { 0: ["Offline", "p-mut"], 1: ["Online", "p-ok"], 2: ["In a game", "p-acc"], 3: ["In Studio", "p-watch"] };
+const MAT_SEV = { minimal: "ok", mild: "ok", moderate: "watch", restricted: "alert", unknown: "mut" };
+
+function activeKid() { return state.kids.find(k => k.id === state.active) || state.kids[0] || null; }
+function initial(n) { const m = String(n || "?").match(/[A-Za-z0-9]/); return (m ? m[0] : "?").toUpperCase(); }
+function avatarHtml(url, name, cls) {
+  const c = cls || "av";
+  if (url) return `<img class="${c}" src="${esc(url)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'${c} ini',textContent:'${esc(initial(name))}'}))">`;
+  return `<div class="${c} ini">${esc(initial(name))}</div>`;
+}
+function newFriendCount(kid) {
+  const f = state.friends[kid.id] || {}; const wk = Date.now() - 7 * 86400000;
+  return Object.values(f).filter(x => !x.baseline && x.firstSeen > wk && x.present !== false).length;
+}
+function flaggedCount(kid) {
+  const f = state.friends[kid.id] || {};
+  return Object.entries(f).filter(([id, m]) => m.verdict !== "ok" && (m.sev === "alert" || m.sev === "watch")).length;
+}
+
+/* ============== WATCH ============== */
+function viewWatch() {
+  const kid = activeKid();
+  if (!kid) return onboard();
+  const st = dailyStats(kid.id, 14);
+  const today = st[st.length - 1];
+  const week = st.slice(-7);
+  const weekTotal = week.reduce((a, b) => a + b.total, 0);
+  const quietWeek = week.reduce((a, b) => a + b.quiet, 0);
+  const sess = currentSession(kid.id);
+  const [pl, pc] = PRES[kid.presence || 0] || PRES[0];
+  const nf = newFriendCount(kid), fl = flaggedCount(kid);
+  const budget = state.cfg.dailyBudget;
+  const seen = Object.entries(state.seenGames[kid.id] || {}).sort((a, b) => b[1].last - a[1].last).slice(0, 6);
+  const hasData = st.some(s => s.total > 0);
+
+  return `
+  <div class="sec-h"><h2>${esc(kid.displayName || kid.name)}</h2>
+    <span class="pill ${pc}">${pl}${kid.presence === 2 && sess ? " · " + fmtMins(sess) : ""}</span>
+    <span class="spacer"></span>
+    ${kid.demo ? "" : '<button class="btn sm" id="removeKid">Stop watching</button>'}</div>
+  <p class="sec-p">Watching <span class="mono">@${esc(kid.name)}</span>. ${state.live ? "Live — checking every " + state.cfg.pollSec + " seconds while this page is open." : "Demo data. Connect live data in Setup to watch the real account."}</p>
+
+  <div class="stack">
+    <div class="grid tiles">
+      ${tile("Today in game", fmtMins(today.total), today.total > budget ? "Over the " + budget + "m budget" : (budget - today.total) + "m left today", today.total > budget ? "alert" : today.total > budget * .75 ? "watch" : "ok")}
+      ${tile("This week", fmtMins(weekTotal), "avg " + fmtMins(Math.round(weekTotal / 7)) + " a day", "")}
+      ${tile("Quiet hours", fmtMins(quietWeek), quietWeek ? "played between " + state.cfg.quietStart + ":00 and " + state.cfg.quietEnd + ":00" : "no late-night sessions", quietWeek > 30 ? "alert" : quietWeek ? "watch" : "ok")}
+      ${tile("New friends", nf + "", "added in the last 7 days", nf > 5 ? "alert" : nf > 0 ? "watch" : "ok")}
+      ${tile("Friends to review", fl + "", fl ? "flagged by the risk check" : "nothing outstanding", fl > 0 ? "watch" : "ok")}
+    </div>
+
+    <div class="card">
+      <header><h3>Observed time in game</h3><span class="spacer"></span><span class="eyebrow">last 14 days</span></header>
+      <div class="bd">${hasData ? barChart(st, budget) : emptyChart()}</div>
+    </div>
+
+    <div class="card">
+      <header><h3>When they play</h3><span class="spacer"></span>
+        <span class="eyebrow">shaded = quiet hours ${state.cfg.quietStart}:00–${state.cfg.quietEnd}:00</span></header>
+      <div class="bd scroll">${hasData ? hourGrid(st) : emptyChart()}</div>
+    </div>
+
+    <div class="card">
+      <header><h3>Games seen</h3><span class="spacer"></span><button class="btn sm" data-go="games">Open game check</button></header>
+      ${seen.length ? '<div class="rows">' + seen.map(([uid, e]) => {
+        const g = state.games[uid];
+        const sev = g ? MAT_SEV[g.maturity.level] : "mut";
+        return `<div class="row">
+          ${avatarHtml(g && g.icon, g ? g.name : "?")}
+          <div class="nm"><b>${esc(g ? g.name : "Universe " + uid)}</b><span>${fmtMins(e.mins)} observed · last ${ago(e.last)}</span></div>
+          <span class="pill p-${sev}">${esc(g ? g.maturity.label : "not checked")}</span></div>`;
+      }).join("") + "</div>"
+      : '<div class="empty">No games captured yet.<br><span style="font-size:12.5px">Roblox only reveals which game a player is in to their friends. Send a friend request from a parent account — see Setup.</span></div>'}
+    </div>
+
+    <div class="note"><b>What this can and cannot see.</b> Time is counted from public presence checks taken while this page is open — it is a sample, not a Roblox-verified total, and it misses time when the page is closed. Roblox's own dashboard has the authoritative screen-time figure and the only working hard limit. This is here to tell you <em>when</em> and <em>with whom</em>, which Roblox does not surface.</div>
+  </div>`;
+}
+function tile(k, v, sub, sev) {
+  return `<div class="tile ${sev ? "sev sev-" + sev : ""}"><div class="eyebrow">${esc(k)}</div>
+    <div class="v">${esc(v)}</div><div class="sub">${esc(sub)}</div></div>`;
+}
+function emptyChart() { return '<div class="empty"><h4>No observations yet</h4>Leave this page open — or add it to your home screen — and time starts filling in.</div>'; }
+
+/* ============== FRIENDS ============== */
+function viewFriends() {
+  const kid = activeKid(); if (!kid) return onboard();
+  const f = state.friends[kid.id] || {};
+  const entries = Object.entries(f).map(([id, m]) => ({ id: +id, m, p: state.profiles[id] }));
+  entries.sort((a, b) => (b.m.score || 0) - (a.m.score || 0) || (b.m.firstSeen || 0) - (a.m.firstSeen || 0));
+  const flagged = entries.filter(e => e.m.sev === "alert" || e.m.sev === "watch");
+  return `
+  <div class="sec-h"><h2>Friend watch</h2></div>
+  <p class="sec-p">Every account on ${esc(kid.displayName || kid.name)}'s friend list, scored on the signals that matter: how new the account is, whether the bio pushes contact off Roblox, and whether it appeared this week.</p>
+  <div class="stack">
+    <div class="card"><header>
+      <h3>${entries.length} friends · ${flagged.length} worth a look</h3><span class="spacer"></span>
+      <button class="btn pri sm" id="scanFriends" ${state.busy ? "disabled" : ""}>${state.busy ? "Scanning…" : "Scan friend list"}</button>
+    </header>
+    <div class="bd" id="scanProgress" style="display:none"><div class="bar"><i style="width:0"></i></div>
+      <div class="eyebrow" style="margin-top:6px" id="scanMsg"></div></div>
+    ${entries.length ? '<div class="rows">' + entries.map(e => friendRow(kid, e)).join("") + "</div>"
+      : '<div class="empty"><h4>Nothing scanned yet</h4>Hit “Scan friend list”. It reads the public friend list — no login, nothing written to the account.</div>'}
+    </div>
+    <div class="note"><b>About removing friends.</b> Roblox has no API that lets an outside app unfriend or block on your child's behalf, and any app claiming otherwise is signing in as your child — which risks the account being banned. Marking someone <b>Remove</b> here puts them on a list and links you straight to their profile; you do the removal in Roblox (or through the parent dashboard) and Lighthouse confirms on the next scan that they're gone.</div>
+  </div>`;
+}
+function friendRow(kid, e) {
+  const p = e.p, m = e.m;
+  const sev = m.sev || "mut";
+  const cls = sev === "alert" ? "sev-alert" : sev === "watch" ? "sev-watch" : "";
+  const gone = m.present === false;
+  return `<div class="row ${cls ? "sev " + cls : ""}" style="${gone ? "opacity:.5" : ""}">
+    ${avatarHtml(m.avatar, p ? p.displayName : "?")}
+    <div class="nm">
+      <b>${esc(p ? p.displayName : "User " + e.id)} ${gone ? "· removed ✓" : ""}</b>
+      <span>@${esc(p ? p.name : e.id)}${p ? " · joined " + new Date(p.created).getFullYear() : ""}${m.baseline ? " · on the list at first scan" : m.firstSeen ? " · added " + ago(m.firstSeen) : ""}</span>
+      ${m.flags && m.flags.length ? '<div class="flags">' + m.flags.map(fl => `<span class="flag ${/bio|banned|new this week|large friend list|^account \d{1,2}d/i.test(fl) ? "hi" : ""}">${esc(fl)}</span>`).join("") + "</div>" : ""}
+    </div>
+    <div style="display:flex;gap:5px;align-items:center;flex:none">
+      <select class="btn sm" data-verdict="${e.id}" style="width:auto;padding:4px 6px">
+        <option value="" ${!m.verdict ? "selected" : ""}>Unreviewed</option>
+        <option value="ok" ${m.verdict === "ok" ? "selected" : ""}>Approved</option>
+        <option value="watch" ${m.verdict === "watch" ? "selected" : ""}>Keep an eye</option>
+        <option value="remove" ${m.verdict === "remove" ? "selected" : ""}>Remove</option>
+      </select>
+      <a class="btn sm" href="https://www.roblox.com/users/${e.id}/profile" target="_blank" rel="noopener">Open</a>
+    </div>
+  </div>`;
+}
+
+/* ============== GAMES ============== */
+function viewGames() {
+  const kid = activeKid();
+  const list = Object.values(state.games)
+    .filter(g => g.id !== state.gameResult)
+    .sort((a, b) => (b.cachedAt || 0) - (a.cachedAt || 0));
+  return `
+  <div class="sec-h"><h2>Game check</h2></div>
+  <p class="sec-p">Paste any Roblox game link and get its official content maturity rating, the content descriptors behind it, and the signals Roblox does not put on the page — how new the game is, whether the creator is verified, and how fast it is growing.</p>
+  <div class="stack">
+    <div class="card"><div class="bd">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="text" id="gameInput" value="${esc(state.gameQuery || "")}" placeholder="https://www.roblox.com/games/920587237/Adopt-Me  — or just the ID" style="flex:1;min-width:220px">
+        <button class="btn pri" id="checkGame">Check</button>
+      </div>
+      <div id="gameResult" style="margin-top:14px">${state.gameResult === "looking" ? '<div class="eyebrow">Looking it up…</div>'
+        : state.gameResult && state.games[state.gameResult]
+          ? '<div class="rows" style="border:1px solid var(--line);border-radius:var(--r);overflow:hidden">' + gameRow(state.games[state.gameResult]) + "</div>"
+          : state.gameError ? '<div class="note">' + state.gameError + "</div>" : ""}</div>
+    </div></div>
+    ${kid ? `<div class="card"><header><h3>Favourites on @${esc(kid.name)}</h3><span class="spacer"></span>
+      <button class="btn sm" id="scanFavs">Scan favourites</button></header>
+      <div class="bd" id="favResult"><div class="empty" style="padding:20px">Roblox hides favourites unless the account's inventory privacy allows it. Worth one click to find out.</div></div></div>` : ""}
+    ${list.length ? `<div class="card"><header><h3>Checked games</h3></header><div class="rows">${list.map(gameRow).join("")}</div></div>` : ""}
+    <div class="note"><b>Read the rating with one eye open.</b> Content maturity on Roblox starts as a developer's own questionnaire answer. It is enforced after the fact, by reports and moderation — so a brand-new game with a huge player count and a "Minimal" label is exactly the pattern to look at yourself before your child does.</div>
+  </div>`;
+}
+function gameRow(g) {
+  const sev = MAT_SEV[g.maturity.level] || "mut";
+  const ageD = daysSince(g.created);
+  const flags = [];
+  if (ageD < 60) flags.push("Game only " + ageD + "d old");
+  if (ageD < 90 && g.playing > 1000) flags.push("New + high traffic");
+  if (!g.verified && g.creatorType === "User") flags.push("Unverified solo creator");
+  if (g.restricted) flags.push("Content restricted");
+  return `<div class="row ${sev !== "ok" && sev !== "mut" ? "sev sev-" + sev : ""}">
+    ${avatarHtml(g.icon, g.name)}
+    <div class="nm"><b>${esc(g.name)}</b>
+      <span>by ${esc(g.creator)}${g.verified ? " ✓" : ""} · ${Number(g.playing).toLocaleString()} playing · ${Number(g.visits).toLocaleString()} visits</span>
+      ${g.maturity.descriptors.length ? '<div class="flags">' + g.maturity.descriptors.map(d => `<span class="flag">${esc(d)}</span>`).join("") + "</div>" : ""}
+      ${flags.length ? '<div class="flags">' + flags.map(d => `<span class="flag hi">${esc(d)}</span>`).join("") + "</div>" : ""}
+    </div>
+    <span class="pill p-${sev}">${esc(g.maturity.label)}</span>
+    <a class="btn sm" href="https://www.roblox.com/games/${g.rootPlaceId}" target="_blank" rel="noopener">Open</a>
+  </div>`;
+}
+
+/* ============== ALTS ============== */
+function viewAlts() {
+  const kid = activeKid(); if (!kid) return onboard();
+  const rec = state.alts[kid.id] || {};
+  const hits = rec.hits || [];
+  return `
+  <div class="sec-h"><h2>Alt account scan</h2></div>
+  <p class="sec-p">Every parental control Roblox offers is bound to one account. A second account takes ninety seconds to make and turns the dashboard silent. This searches Roblox for accounts whose names sit close to ${esc(kid.displayName || kid.name)}'s — the usual pattern for an alt.</p>
+  <div class="stack">
+    <div class="card"><header>
+      <h3>${hits.length ? hits.length + " candidates" : "Not scanned yet"}</h3><span class="spacer"></span>
+      ${rec.scannedAt ? `<span class="eyebrow">scanned ${ago(rec.scannedAt)}</span>` : ""}
+      <button class="btn pri sm" id="scanAlts" ${state.busy ? "disabled" : ""}>${state.busy ? "Searching…" : "Scan for alts"}</button>
+    </header>
+    ${hits.length ? '<div class="rows">' + hits.map(h => `
+      <div class="row ${h.score >= 3 ? "sev sev-watch" : ""}">
+        ${avatarHtml(h.avatar, h.displayName)}
+        <div class="nm"><b>${esc(h.displayName)}</b>
+          <span>@${esc(h.name)}${h.created ? " · created " + new Date(h.created).toLocaleDateString() : ""}${h.friendCount != null ? " · " + h.friendCount + " friends" : ""}</span>
+          ${h.why.length ? '<div class="flags">' + h.why.map(w => `<span class="flag">${esc(w)}</span>`).join("") + "</div>" : ""}
+        </div>
+        <a class="btn sm" href="https://www.roblox.com/users/${h.id}/profile" target="_blank" rel="noopener">Open</a>
+      </div>`).join("") + "</div>"
+      : '<div class="empty"><h4>Nothing scanned</h4>This one is noisy by nature — thousands of strangers pick similar names. Read it as a shortlist to eyeball, not an accusation.</div>'}
+    </div>
+    <div class="note"><b>The stronger tell isn't here.</b> An alt usually shares the device, not the name. Check the Roblox app's account switcher on their tablet or phone, and check the email inbox they use for "Welcome to Roblox" messages. This scan catches the lazy version.</div>
+  </div>`;
+}
+</script>
+<script>
+"use strict";
+/* ============== SETUP ============== */
+const CHECKS = [
+  ["pin", "Set a Parent PIN on the Roblox account", "Settings → Parental Controls. Without a PIN your child can change every setting below back in one tap.", "https://www.roblox.com/my/account#!/parental-controls"],
+  ["link", "Link your own email as the parent account", "This is what unlocks the parent dashboard, the screen-time controls and the spending limits. It is the single highest-value step on this page."],
+  ["age", "Confirm the account's age is correct", "Roblox now assigns account type from an age check. A child who typed 2003 as their birth year gets an adult account and none of the protections apply."],
+  ["maturity", "Set the content maturity ceiling", "Kids (5–8) sees Minimal and Mild. Select (9–15) adds Moderate. Anything above that opens up Restricted content."],
+  ["comms", "Set who can chat and message them", "Through age 15 you control this. Consider turning off chat with anyone who is not an in-real-life friend."],
+  ["screen", "Set the daily screen-time limit in Roblox", "This is the only hard limit that actually stops play. Lighthouse observes; Roblox enforces."],
+  ["spend", "Set a monthly Robux spending limit", "Then turn off saved payment methods on the device — most surprise charges come from a stored card, not from Roblox."],
+  ["friend", "Send a friend request from a parent account", "Roblox only reveals which game a player is in to their friends. One friend request turns Lighthouse from “online / offline” into “in this specific game.”"],
+  ["device", "Turn on the OS-level limit too", "iOS Screen Time, Android Family Link, or Windows Family Safety. This is what covers a second account and every other app."],
+  ["switch", "Check the Roblox app's account switcher", "On their tablet and phone. If there is a second account signed in, none of the above applies to it."],
+  ["talk", "Agree the rules with your child out loud", "Monitoring that is a secret stops working the day it is discovered. Monitoring that is agreed keeps working."]
+];
+
+function viewSetup() {
+  const done = state.checks || {};
+  const n = CHECKS.filter(c => done[c[0]]).length;
+  return `
+  <div class="sec-h"><h2>Setup</h2></div>
+  <p class="sec-p">Two halves: connect Lighthouse to live data, and set up the controls that do the actual enforcing. Lighthouse tells you what is happening; Roblox and the operating system are what stop it.</p>
+  <div class="stack">
+    <div class="card"><header><h3>Live data</h3><span class="spacer"></span>
+      <span class="pill ${state.live ? "p-ok" : "p-mut"}">${state.live ? "Connected" : "Demo mode"}</span></header>
+      <div class="bd">
+        ${/claude\.(ai|com)$/.test(location.hostname) ? '<div class="note" style="border-left-color:var(--watch);margin-bottom:14px"><b>You are viewing the published copy.</b> Published pages are sandboxed and cannot reach Roblox\'s servers, so this one stays in demo mode. Download the standalone file and open it from your own device or your own web address to connect live data.</div>' : ""}
+        <label class="fld"><span>Relay address</span>
+          <input type="text" id="cfgProxy" value="${esc(state.cfg.proxy)}" placeholder="https://your-relay.workers.dev">
+          <small>Roblox's servers refuse browser requests from other sites, so the page needs a relay. The one shipped with Lighthouse is about thirty lines, runs free on Cloudflare, keeps no logs and stores nothing — it only forwards the same public requests you could make yourself. Leave this blank to stay in demo mode.</small>
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn pri" id="saveProxy">Save &amp; test</button>
+          <button class="btn" id="clearProxy">Back to demo</button>
+        </div>
+        <div id="proxyResult" style="margin-top:10px"></div>
+      </div>
+    </div>
+
+    <div class="card"><header><h3>Your family's numbers</h3></header><div class="bd">
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        <label class="fld"><span>Daily budget (minutes)</span><input type="number" id="cfgBudget" min="0" max="720" value="${state.cfg.dailyBudget}"></label>
+        <label class="fld"><span>Quiet hours start</span><input type="number" id="cfgQs" min="0" max="23" value="${state.cfg.quietStart}"></label>
+        <label class="fld"><span>Quiet hours end</span><input type="number" id="cfgQe" min="0" max="23" value="${state.cfg.quietEnd}"></label>
+        <label class="fld"><span>Check every (seconds)</span><input type="number" id="cfgPoll" min="30" max="600" step="30" value="${state.cfg.pollSec}"></label>
+      </div>
+      <button class="btn pri" id="saveCfg">Save</button>
+    </div></div>
+
+    <div class="card"><header><h3>The controls that enforce</h3><span class="spacer"></span>
+      <span class="eyebrow mono">${n} / ${CHECKS.length}</span></header>
+      <div class="bd" style="padding-bottom:6px"><div class="bar"><i style="width:${Math.round(n / CHECKS.length * 100)}%"></i></div></div>
+      ${CHECKS.map(c => `<label class="chk ${done[c[0]] ? "done" : ""}">
+        <input type="checkbox" data-check="${c[0]}" ${done[c[0]] ? "checked" : ""}>
+        <div class="t"><b>${esc(c[1])}</b><p>${esc(c[2])}${c[3] ? ` <a href="${c[3]}" target="_blank" rel="noopener">Open in Roblox</a>` : ""}</p></div>
+      </label>`).join("")}
+    </div>
+
+    <div class="card"><header><h3>What Lighthouse does with your data</h3></header><div class="bd" style="font-size:13.5px;color:var(--ink-2);line-height:1.65">
+      <p style="margin-top:0">Everything — the children you add, every observation, every note — is stored in this browser and nowhere else. There is no account, no server holding data about your child, and no analytics. Clear your browser data and Lighthouse forgets everything.</p>
+      <p>It never asks for your child's password and never signs in as them. It reads only what any member of the public can read from Roblox: the profile, the friend list, whether the account is online. That is a deliberate limit, not a missing feature — an app that reads more than that is either signing in as your child or is not telling you the truth.</p>
+      <p style="margin-bottom:0"><button class="btn sm" id="wipe">Erase everything</button></p>
+    </div></div>
+  </div>`;
+}
+
+function onboard() {
+  if (!state.live) return `<div class="stack" style="max-width:640px">
+    <div class="sec-h"><h2>Connect Lighthouse first</h2></div>
+    <p class="sec-p">Lighthouse is running on demo data right now, so it cannot look up a real Roblox account yet. Connecting takes about a minute and only has to be done once on this device.</p>
+    <div class="card"><div class="bd">
+      <p style="margin-top:0;font-size:13.5px;color:var(--ink-2)">On a Mac or PC, the quickest route is the launcher that came with Lighthouse \u2014 it starts the app with live data already connected, nothing to type. Otherwise, Setup walks through the one-off relay.</p>
+      <button class="btn pri" data-go="setup">Open Setup</button>
+    </div></div>
+    <div class="note"><b>Why it needs connecting at all.</b> Roblox's servers do not send the header browsers require before letting one site read another, so the page cannot call them directly. The relay forwards the same public request and adds that header. It is about thirty lines and stores nothing.</div>
+  </div>`;
+  const first = !state.kids.length;
+  return `<div class="stack" style="max-width:640px">
+    <div class="sec-h"><h2>Add ${first ? "your first child" : "another child"}</h2></div>
+    <p class="sec-p">Type their Roblox username \u2014 the one that starts with @ on their profile, not their display name. Lighthouse looks up the public account and starts watching.</p>
+    <div class="card"><div class="bd">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="text" id="kidInput" placeholder="Roblox username" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:1;min-width:180px">
+        <button class="btn pri" id="addKidGo">Add</button>
+      </div>
+      <div id="addResult" style="margin-top:12px"></div>
+    </div></div>
+    ${first ? `<div class="card"><header><h3>Before you start</h3></header><div class="bd" style="font-size:13.5px;color:var(--ink-2);line-height:1.65">
+      <p style="margin-top:0">Lighthouse reads only what any member of the public can see on a Roblox profile: the account, its friend list, and whether it is online or in a game. It never asks for your child's password and never signs in as them.</p>
+      <p>It cannot read chat, cannot see Robux spending, and cannot unfriend or block anyone \u2014 Roblox provides no way for an outside app to do those things. What it does is notice patterns Roblox does not put in front of you: late-night sessions, a friend list growing faster than usual, an account added three days ago with a Discord handle in its bio.</p>
+      <p style="margin-bottom:0">Everything it learns stays in this browser, on this device. Nothing is uploaded, and there is no account to create.</p>
+    </div></div>` : ""}
+    ${!first ? '<button class="btn" data-go="watch">Back</button>' : ""}
+  </div>`;
+}
+</script>
+<script>
+"use strict";
+/* ============== DEMO DATA ============== */
+const DEMO_KID = 900000001;
+function seedDemo() {
+  if (state.kids.length) return;
+  state.kids = [{ id: DEMO_KID, name: "Ari_Builds99", displayName: "Ari", avatar: "", created: "2021-06-14T00:00:00Z", presence: 2, demo: true }];
+  state.active = DEMO_KID;
+  // 14 days of plausible play: heavier Fri/Sat, two late-night slips
+  const s = [], m0 = nowMin();
+  for (let d = 13; d >= 0; d--) {
+    const day = new Date(); day.setHours(0, 0, 0, 0); day.setDate(day.getDate() - d);
+    const dow = day.getDay();
+    const j = (n) => ((d * 37 + n * 11) % 17) - 8;   // deterministic jitter
+    const blocks = dow === 0 || dow === 6
+      ? [[10, 50 + j(1)], [15, 65 + j(2)], [20, 28 + j(3)]]
+      : [[16, 42 + j(1)], [19, 28 + j(2)]];
+    if (d === 3) blocks.push([22, 44]);
+    if (d === 9) blocks.push([23, 58]);
+    if (d === 1) blocks.push([21, 26]);
+    if (d === 6) blocks.length = 1;
+    blocks.forEach(([h, len]) => {
+      const start = Math.floor((day.getTime() + h * 3600000) / 60000);
+      for (let i = 0; i < len; i++) if (start + i < m0) s.push([start + i, 2]);
+    });
+  }
+  state.samples[DEMO_KID] = s;
+  // [username, display, createdDaysAgo, firstSeenDaysAgo, score, flags]
+  const names = [
+    ["Milo_Zx", "Milo", 2400, 380, 0, []],
+    ["PixelPenguin22", "Penguin", 2100, 340, 0, []],
+    ["Sk8rGirl_Nia", "Nia", 2800, 300, 0, []],
+    ["BuildBro_TT", "TT", 1500, 260, 0, []],
+    ["xX_ShadowKing_Xx", "ShadowKing", 9, 3, 9, ["Account 9d old", "Off-platform contact in bio", "New this week"]],
+    ["FreeRobuxDaily7", "Robux Giver", 3, 2, 10, ["Account 3d old", "Off-platform contact in bio", "No other friends", "New this week"]],
+    ["QuietQuinn", "Quinn", 1800, 220, 0, []],
+    ["Jax_Runs", "Jax", 2000, 210, 0, []],
+    ["LunaCraft_", "Luna", 640, 5, 3, ["Display name differs", "New this week"]],
+    ["TheRealMrB", "Mr B", 2600, 140, 5, ["Age/gender in bio", "Friend list full (198)"]],
+    ["Sam0_0", "Sam", 1400, 190, 0, []],
+    ["ZoeBuildsStuff", "Zoe", 1700, 175, 0, []],
+    ["Kai_9000", "Kai", 410, 96, 2, ["No other friends"]],
+    ["EmberFox77", "Ember", 2200, 160, 0, []]
+  ];
+  const f = {};
+  names.forEach((n, i) => {
+    const id = 910000000 + i;
+    const created = new Date(Date.now() - n[2] * 86400000).toISOString();
+    state.profiles[id] = { name: n[0], displayName: n[1], created, description: "",
+      friendCount: n[5].some(x => /no other friends/i.test(x)) ? 0 : (n[5].some(x => /list full/i.test(x)) ? 198 : 20 + i * 9),
+      verified: false, isBanned: false, cachedAt: Date.now() };
+    f[id] = { firstSeen: Date.now() - n[3] * 86400000, lastSeen: Date.now(),
+      score: n[4], sev: n[4] >= 7 ? "alert" : n[4] >= 3 ? "watch" : "ok", flags: n[5], present: true, avatar: "" };
+  });
+  state.friends[DEMO_KID] = f;
+  const demoGames = [
+    [383310974, "[🍓] Adopt Me!", "Uplift Games", "minimal", "Minimal", ["Suitable for everyone"], 278000, 2017],
+    [1686885941, "Brookhaven 🏡RP", "Wolfpaq", "minimal", "Minimal", ["Suitable for everyone"], 190000, 2020],
+    [2788229376, "Doors 🚪", "LSPLASH", "moderate", "Moderate", ["Moderate Fear", "Mild Blood"], 40000, 2022],
+    [4922744576, "Midnight Mansion RP", "shadowbuild_xy", "restricted", "Restricted", ["Strong Fear", "Romantic Themes", "Free-form user chat"], 3100, 2026]
+  ];
+  demoGames.forEach(g => {
+    state.games[g[0]] = { id: g[0], name: g[1], creator: g[2], creatorType: g[2].includes("_") ? "User" : "Group",
+      verified: !g[2].includes("_"), playing: g[6], visits: g[6] * 1600, created: new Date(g[7], 4, 1).toISOString(),
+      updated: new Date().toISOString(), description: "", restricted: g[3] === "restricted", rootPlaceId: g[0],
+      maturity: { level: g[3], label: g[4], descriptors: g[5] }, icon: "", cachedAt: Date.now() };
+  });
+  state.seenGames[DEMO_KID] = {
+    383310974: { first: Date.now() - 12 * 86400000, last: Date.now() - 3600000, mins: 420 },
+    1686885941: { first: Date.now() - 9 * 86400000, last: Date.now() - 2 * 86400000, mins: 260 },
+    2788229376: { first: Date.now() - 5 * 86400000, last: Date.now() - 86400000, mins: 95 },
+    4922744576: { first: Date.now() - 2 * 86400000, last: Date.now() - 30 * 3600000, mins: 65 }
+  };
+  save("kids", "active", "samples", "friends", "profiles", "games", "seenGames");
+}
+
+/* ============== SCANS ============== */
+async function scanFriends() {
+  const kid = activeKid(); if (!kid || state.busy) return;
+  if (!state.live) { toast("Demo mode — connect a relay in Setup to scan a real account."); return; }
+  state.busy = true; render();
+  const box = document.getElementById("scanProgress"); if (box) box.style.display = "block";
+  const setP = (p, msg) => { const b = box && box.querySelector("i"), m = document.getElementById("scanMsg");
+    if (b) b.style.width = p + "%"; if (m) m.textContent = msg; };
+  try {
+    setP(4, "Reading friend list…");
+    const list = (await api.friends(kid.id)).data || [];
+    const ids = list.map(x => x.id);
+    const store = state.friends[kid.id] || (state.friends[kid.id] = {});
+    const firstEverScan = Object.keys(store).length === 0;
+    Object.keys(store).forEach(id => { store[id].present = ids.includes(+id); });
+    if (!ids.length) { setP(100, "No friends on the public list."); state.busy = false; render(); return; }
+    setP(10, "Loading names…");
+    for (let i = 0; i < ids.length; i += 100) {
+      try { (await api.usersBatch(ids.slice(i, i + 100))).data.forEach(u => {
+        const c = state.profiles[u.id] || {}; c.name = u.name; c.displayName = u.displayName; c.verified = u.hasVerifiedBadge;
+        state.profiles[u.id] = c; }); } catch (er) {}
+      try { (await api.headshots(ids.slice(i, i + 100))).data.forEach(t => {
+        const e = store[t.targetId] || (store[t.targetId] = {}); e.avatar = t.imageUrl; }); } catch (e) {}
+    }
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[i];
+      setP(10 + Math.round(85 * i / ids.length), "Checking account " + (i + 1) + " of " + ids.length + "…");
+      const p = await getProfile(id, 7);
+      const e = store[id] || (store[id] = {});
+      if (!e.firstSeen) { e.firstSeen = Date.now(); if (firstEverScan) e.baseline = true; }
+      e.lastSeen = Date.now(); e.present = true;
+      const sc = scoreFriend(p, e);
+      e.score = sc.score; e.flags = sc.flags; e.sev = sc.sev;
+      if (i % 8 === 0) { save("profiles", "friends"); }
+      await new Promise(r => setTimeout(r, 60));
+    }
+    save("profiles", "friends");
+    setP(100, "Done — " + ids.length + " accounts checked.");
+    toast("Scanned " + ids.length + " friends");
+  } catch (e) { toast(e.message); }
+  state.busy = false; render();
+}
+
+async function scanAlts() {
+  const kid = activeKid(); if (!kid || state.busy) return;
+  if (!state.live) { toast("Demo mode — connect a relay in Setup to search Roblox."); return; }
+  state.busy = true; render();
+  const stem = kid.name.replace(/[\d_]+/g, "").slice(0, 14);
+  const terms = [...new Set([stem, kid.name, kid.displayName].filter(t => t && t.length >= 3))];
+  const hits = [];
+  try {
+    for (const t of terms) {
+      let d = [];
+      try { d = (await api.search(t)).data || []; } catch (e) { await new Promise(r => setTimeout(r, 4000)); continue; }
+      for (const u of d) {
+        if (u.id === kid.id || hits.some(h => h.id === u.id)) continue;
+        const why = []; let score = 0;
+        if (u.name.toLowerCase().startsWith(kid.name.replace(/\d+$/, "").toLowerCase())) { score += 2; why.push("Name shares the stem"); }
+        if (u.displayName && kid.displayName && u.displayName.toLowerCase() === kid.displayName.toLowerCase()) { score += 3; why.push("Same display name"); }
+        if ((u.previousUsernames || []).length) why.push("Renamed before");
+        hits.push({ id: u.id, name: u.name, displayName: u.displayName, why, score });
+      }
+      await new Promise(r => setTimeout(r, 2500));
+    }
+    hits.sort((a, b) => b.score - a.score);
+    const top = hits.slice(0, 20);
+    try { (await api.headshots(top.map(h => h.id))).data.forEach(t => {
+      const h = top.find(x => x.id === t.targetId); if (h) h.avatar = t.imageUrl; }); } catch (e) {}
+    for (const h of top.slice(0, 12)) {
+      const p = await getProfile(h.id, 30);
+      if (p) { h.created = p.created; h.friendCount = p.friendCount;
+        if (daysSince(p.created) < 180) { h.score += 2; h.why.push("Created " + daysSince(p.created) + "d ago"); } }
+      await new Promise(r => setTimeout(r, 80));
+    }
+    top.sort((a, b) => b.score - a.score);
+    state.alts[kid.id] = { hits: top, scannedAt: Date.now() };
+    save("alts", "profiles");
+    toast(top.length + " candidates found");
+  } catch (e) { toast(e.message); }
+  state.busy = false; render();
+}
+
+async function checkGame(raw) {
+  state.gameQuery = String(raw || "").trim();
+  state.gameResult = null; state.gameError = null;
+  const num = (state.gameQuery.match(/(\d{5,})/) || [])[1];
+  if (!num) { state.gameError = "That doesn't look like a Roblox game link or ID. Paste the whole address from the address bar."; render(); return; }
+  if (!state.live) { state.gameError = 'Demo mode — connect live data in <a href="#" data-go="setup">Setup</a> to look games up.'; render(); return; }
+  state.gameResult = "looking"; render();
+  try {
+    let uid = +num;
+    try { const r = await api.placeToUniverse(num); if (r && r.universeId) uid = r.universeId; } catch (er) {}
+    await getGame(uid);
+    state.gameResult = uid;
+  } catch (er) { state.gameResult = null; state.gameError = "Couldn't load that game — " + esc(er.message); }
+  render();
+}
+
+async function scanFavs() {
+  const kid = activeKid(); const out = document.getElementById("favResult");
+  if (!state.live) { out.innerHTML = '<div class="note">Demo mode — connect a relay in Setup first.</div>'; return; }
+  out.innerHTML = '<div class="eyebrow">Reading favourites…</div>';
+  try {
+    const r = await call("games.roblox.com", "/v2/users/" + kid.id + "/favorite/games?limit=25");
+    const d = r.data || [];
+    if (!d.length) { out.innerHTML = '<div class="note">Nothing public here. Either the list is empty or the account\'s inventory privacy hides it — which is the safer setting anyway.</div>'; return; }
+    out.innerHTML = '<div class="eyebrow">Rating ' + d.length + " games…</div>";
+    for (const g of d) { try { await getGame(g.id); } catch (e) {} await new Promise(r2 => setTimeout(r2, 120)); }
+    out.innerHTML = '<div class="rows">' + d.map(g => state.games[g.id]).filter(Boolean).map(gameRow).join("") + "</div>";
+  } catch (e) {
+    out.innerHTML = '<div class="note">Roblox refused that list (' + esc(e.message) + "). Favourites are private unless the account allows it.</div>";
+  }
+}
+
+async function addKid(username) {
+  const out = document.getElementById("addResult");
+  if (!state.live) { out.innerHTML = '<div class="note">Demo mode — connect a relay in <a href="#" data-go="setup">Setup</a> to add a real account.</div>'; return; }
+  out.innerHTML = '<div class="eyebrow">Looking up @' + esc(username) + "…</div>";
+  try {
+    const r = await api.byUsername(username.trim().replace(/^@/, ""));
+    const u = (r.data || [])[0];
+    if (!u) { out.innerHTML = '<div class="note">No Roblox account with that username. Check the spelling — it is the name after the @ on their profile, not the display name.</div>'; return; }
+    if (state.kids.some(k => k.id === u.id)) { out.innerHTML = '<div class="note">Already on the list.</div>'; return; }
+    state.kids = state.kids.filter(k => !k.demo);
+    const kid = { id: u.id, name: u.name, displayName: u.displayName, avatar: "", added: Date.now() };
+    try { kid.avatar = (await api.headshots([u.id])).data[0].imageUrl; } catch (e) {}
+    try { const p = await getProfile(u.id, 1); if (p) kid.created = p.created; } catch (e) {}
+    state.kids.push(kid); state.active = u.id;
+    save("kids", "active", "profiles");
+    out.innerHTML = "";
+    toast("Watching @" + u.name);
+    state.view = "watch"; render(); renderKids(); pollPresence();
+  } catch (e) { out.innerHTML = '<div class="note">' + esc(e.message) + "</div>"; }
+}
+</script>
+<script>
+"use strict";
+/* ============== SHELL ============== */
+const ICONS = {
+  watch: '<path d="M2 9.5 9 3l7 6.5"/><path d="M4 8.5V15h10V8.5"/><circle cx="9" cy="11" r="1.6"/>',
+  friends: '<circle cx="7" cy="6.5" r="2.8"/><path d="M2.2 15c.6-2.7 2.5-4.2 4.8-4.2S11.2 12.3 11.8 15"/><path d="M12.5 5.2a2.6 2.6 0 0 1 0 5"/><path d="M13.5 11.2c1.6.5 2.7 1.9 3.1 3.8"/>',
+  games: '<rect x="1.8" y="5.2" width="14.4" height="8.6" rx="3.2"/><path d="M5.6 8.2v2.8M4.2 9.6H7"/><circle cx="12.2" cy="8.8" r=".9"/><circle cx="13.8" cy="10.8" r=".9"/>',
+  alts: '<circle cx="8.2" cy="8.2" r="5.2"/><path d="M12.2 12.2 16.5 16.5"/><path d="M6.2 8.2h4M8.2 6.2v4"/>',
+  setup: '<circle cx="9" cy="9" r="2.4"/><path d="M9 1.6v2.2M9 14.2v2.2M16.4 9h-2.2M3.8 9H1.6M14.2 3.8l-1.6 1.6M5.4 12.6l-1.6 1.6M14.2 14.2l-1.6-1.6M5.4 5.4 3.8 3.8"/>'
+};
+const NAV = [["watch", "Watch"], ["friends", "Friends"], ["games", "Games"], ["alts", "Alts"], ["setup", "Setup"]];
+
+function renderNav() {
+  const kid = activeKid();
+  const badges = { friends: kid ? flaggedCount(kid) : 0 };
+  $("#nav").innerHTML = NAV.map(([id, label]) => {
+    const c = badges[id];
+    return `<button data-go="${id}" aria-current="${state.view === id}">
+      <svg class="ic" viewBox="0 0 18 18" aria-hidden="true">${ICONS[id]}</svg>
+      <span>${label}</span>${c ? `<span class="cnt">${c}</span>` : ""}</button>`;
+  }).join("");
+}
+function renderKids() {
+  $("#kids").innerHTML = state.kids.map(k => {
+    const p = k.presence || 0;
+    return `<button class="kid" data-kid="${k.id}" aria-pressed="${k.id === state.active}">
+      ${avatarHtml(k.avatar, k.displayName || k.name, "ph")}
+      <span class="dot ${p === 2 ? "ing" : p ? "on" : ""}"></span>
+      <span>${esc(k.displayName || k.name)}</span></button>`;
+  }).join("");
+  $("#modeLabel").textContent = state.live ? "Live data" : "Demo data";
+  const cta = document.querySelector('.railfoot button');
+  if (cta) cta.textContent = state.live ? "Settings" : "Connect live data";
+  $("#lastPoll").textContent = state.live && lastPollAt ? "checked " + ago(lastPollAt) : "";
+}
+function renderFoot() {
+  $("#foot").innerHTML = `Lighthouse reads Roblox's public API only. Your family's data stays in this browser.
+    &nbsp;·&nbsp; <a href="./PRIVACY.md">Privacy</a>
+    &nbsp;·&nbsp; <a href="${REPO_URL}" target="_blank" rel="noopener">Source</a>
+    &nbsp;·&nbsp; Not affiliated with Roblox Corporation.`;
+}
+const VIEWS = { watch: viewWatch, friends: viewFriends, games: viewGames, alts: viewAlts, setup: viewSetup, add: onboard };
+function render() {
+  $("#view").innerHTML = (VIEWS[state.view] || viewWatch)();
+  renderNav(); renderKids(); renderFoot();
+}
+
+/* ============== EVENTS ============== */
+document.addEventListener("click", async ev => {
+  const go = ev.target.closest("[data-go]");
+  if (go) { ev.preventDefault(); state.view = go.dataset.go; render(); window.scrollTo(0, 0); return; }
+  const kidBtn = ev.target.closest("[data-kid]");
+  if (kidBtn) { state.active = +kidBtn.dataset.kid; save("active"); render(); return; }
+  const id = ev.target.id;
+  if (id === "scanFriends") return scanFriends();
+  if (id === "scanAlts") return scanAlts();
+  if (id === "scanFavs") return scanFavs();
+  if (id === "checkGame") return checkGame(($("#gameInput") || {}).value || "");
+  if (id === "addKidGo") return addKid(($("#kidInput") || {}).value || "");
+  if (id === "refresh") { if (state.live) { toast("Checking…"); pollPresence(true); } else toast("Demo mode — nothing to refresh."); return; }
+  if (id === "addKid") {
+    if (!state.live) { toast("Connect live data first \u2014 Lighthouse cannot look up a real account in demo mode."); state.view = "setup"; render(); window.scrollTo(0, 0); return; }
+    state.view = "add"; render(); window.scrollTo(0, 0); return;
+  }
+  if (id === "removeKid") {
+    const k = activeKid();
+    if (k && confirm("Stop watching " + (k.displayName || k.name) + "? Their history and friend notes are erased from this device.")) {
+      state.kids = state.kids.filter(x => x.id !== k.id);
+      delete state.samples[k.id]; delete state.friends[k.id]; delete state.seenGames[k.id]; delete state.alts[k.id];
+      state.active = state.kids.length ? state.kids[0].id : null;
+      save("kids", "active", "samples", "friends", "seenGames", "alts");
+      state.view = "watch"; render(); toast("Stopped watching");
+    }
+    return;
+  }
+  if (id === "saveProxy") {
+    const v = $("#cfgProxy").value.trim();
+    const out = $("#proxyResult");
+    if (!v) { out.innerHTML = '<div class="note">Enter a relay address first.</div>'; return; }
+    state.cfg.proxy = v; save("cfg");
+    out.innerHTML = '<div class="eyebrow">Testing…</div>';
+    try {
+      const r = await api.byUsername("builderman");
+      if (r.data && r.data[0]) {
+        state.live = true; out.innerHTML = '<div class="note" style="border-left-color:var(--ok)"><b>Relay works.</b> Lighthouse is now reading live Roblox data.</div>';
+        state.kids = state.kids.filter(k => !k.demo);
+        if (!state.kids.length) { state.samples = {}; state.friends = {}; state.seenGames = {}; state.alts = {}; save("samples", "friends", "seenGames", "alts", "kids"); }
+        save("kids"); startPolling(); renderKids();
+      } else out.innerHTML = '<div class="note">The relay answered but the reply was not what Roblox sends. Check the address.</div>';
+    } catch (e) {
+      state.live = false;
+      out.innerHTML = '<div class="note" style="border-left-color:var(--alert)"><b>No answer from the relay.</b> ' + esc(e.message) + '. Check the address is exactly what Cloudflare gave you, with no trailing slash.</div>';
+    }
+    renderKids(); return;
+  }
+  if (id === "clearProxy") { state.cfg.proxy = ""; state.live = false; save("cfg"); clearInterval(pollTimer); seedDemo(); render(); toast("Back to demo data"); return; }
+  if (id === "saveCfg") {
+    state.cfg.dailyBudget = +$("#cfgBudget").value || 120;
+    state.cfg.quietStart = Math.min(23, Math.max(0, +$("#cfgQs").value || 0));
+    state.cfg.quietEnd = Math.min(23, Math.max(0, +$("#cfgQe").value || 0));
+    state.cfg.pollSec = Math.min(600, Math.max(30, +$("#cfgPoll").value || 60));
+    save("cfg"); startPolling(); toast("Saved"); render(); return;
+  }
+  if (id === "wipe") {
+    if (!confirm("Erase every child, observation and note stored in this browser?")) return;
+    ["cfg", "kids", "active", "samples", "friends", "profiles", "games", "seenGames", "checks", "alts"]
+      .forEach(k => { try { localStorage.removeItem("lh." + k); } catch (e) {} });
+    location.reload(); return;
+  }
+});
+document.addEventListener("change", ev => {
+  const v = ev.target.closest("[data-verdict]");
+  if (v) {
+    const kid = activeKid(); const f = state.friends[kid.id];
+    if (f && f[v.dataset.verdict]) { f[v.dataset.verdict].verdict = v.value; save("friends"); renderNav();
+      if (v.value === "remove") toast("Open their profile and use ⋯ → Unfriend. Lighthouse will confirm on the next scan."); }
+    return;
+  }
+  const c = ev.target.closest("[data-check]");
+  if (c) { state.checks[c.dataset.check] = c.checked; save("checks"); render(); }
+});
+document.addEventListener("keydown", ev => {
+  if (ev.key !== "Enter") return;
+  if (ev.target.id === "gameInput") { ev.preventDefault(); checkGame(ev.target.value); }
+  if (ev.target.id === "kidInput") { ev.preventDefault(); addKid(ev.target.value); }
+});
+
+/* ============== INIT ============== */
+async function probe() {
+  try { const r = await api.byUsername("builderman"); return !!(r.data && r.data[0]); } catch (e) { return false; }
+}
+(async function init() {
+  // ?relay=... wins, then a saved relay, then a same-origin relay (the local launcher)
+  const q = new URLSearchParams(location.search).get("relay");
+  if (q) { state.cfg.proxy = q.replace(/\/+$/, ""); save("cfg"); }
+  if (!state.cfg.proxy && DEFAULT_RELAY) state.cfg.proxy = DEFAULT_RELAY.replace(/\/+$/, "");
+  if (state.cfg.proxy) state.live = await probe();
+  if (!state.live && /^https?:$/.test(location.protocol)) {
+    const saved = state.cfg.proxy;
+    state.cfg.proxy = location.origin;
+    if (await probe()) { save("cfg"); state.live = true; }
+    else { state.cfg.proxy = saved; }
+  }
+  if (!state.live) seedDemo();
+  else state.kids = state.kids.filter(k => !k.demo);
+  if (!state.active && state.kids.length) state.active = state.kids[0].id;
+  render();
+  if (state.live) startPolling();
+  setInterval(renderKids, 30000);
+})();
+</script>
+</body></html>

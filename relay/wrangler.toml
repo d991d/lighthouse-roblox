@@ -1,0 +1,8 @@
+name = "lighthouse-relay"
+main = "worker.js"
+compatibility_date = "2026-08-01"
+
+# Deploy from your machine instead of the dashboard:
+#   npm install -g wrangler
+#   wrangler login
+#   wrangler deploy
